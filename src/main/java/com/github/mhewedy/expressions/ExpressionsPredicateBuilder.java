@@ -6,6 +6,7 @@ import jakarta.persistence.metamodel.ManagedType;
 import jakarta.persistence.metamodel.PluralAttribute;
 import jakarta.persistence.metamodel.SingularAttribute;
 import org.springframework.util.Assert;
+import org.springframework.util.NumberUtils;
 
 import java.time.*;
 import java.time.chrono.HijrahDate;
@@ -358,13 +359,13 @@ class ExpressionsPredicateBuilder {
         }
         if (value instanceof Integer integer) {
             if (javaType.equals(Short.class)) {
-                return integer.shortValue();
+                return NumberUtils.convertNumberToTargetClass(integer, Short.class);
             }
             if (javaType.equals(Long.class)) {
                 return integer.longValue();
             }
             if (javaType.equals(Byte.class)) {
-                return integer.byteValue();
+                return NumberUtils.convertNumberToTargetClass(integer, Byte.class);
             }
         }
         if (value instanceof Number number) {

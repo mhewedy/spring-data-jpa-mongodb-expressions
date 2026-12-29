@@ -186,6 +186,8 @@ class ValueTypesTest {
                 Expression.of("status", $eq, Status.NOT_ACTIVE),
                 Expression.of("status", $in, Status.NOT_ACTIVE, Status.NOT_ACTIVE),
                 Expression.of("longValue", $in, 2L, 99L),
+                Expression.of("byteValue", $in, (byte) 99, 2, -128, 127),
+                Expression.of("shortValue", $in, (short) 99, 2, -32_768, 32_767),
                 Expression.of("flag", $eq, Boolean.TRUE));
 
         conditions.forEach(condition -> assertThat(sampleRepository.findAll(condition.build()))
@@ -216,6 +218,18 @@ class ValueTypesTest {
     void searchesEnumUsingNotInWithNull() throws Exception {
         // SQL NOT IN with a NULL element is false for a match and unknown for every other row.
         assertThat(search(loadResourceJsonFile("searchesEnumUsingNotInWithNull"))).isEmpty();
+    }
+
+    @Test
+    void rejectsNarrowingThatWouldMatchADifferentValue() {
+        List<Expression> conditions = List.of(
+                Expression.of("byteValue", $in, List.of((byte) 99, 258)),
+                Expression.of("byteValue", $nin, List.of((byte) 99, -254)),
+                Expression.of("shortValue", $in, List.of((short) 99, 65_538)),
+                Expression.of("shortValue", $nin, List.of((short) 99, -65_534)));
+
+        conditions.forEach(condition -> assertThatThrownBy(() -> sampleRepository.findAll(condition.build()))
+                .as(condition.toString()).hasRootCauseInstanceOf(IllegalArgumentException.class));
     }
 
     @Test
