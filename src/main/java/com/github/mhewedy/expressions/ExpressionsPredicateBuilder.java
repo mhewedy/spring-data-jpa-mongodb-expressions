@@ -250,8 +250,7 @@ class ExpressionsPredicateBuilder {
             } else if (expression instanceof OrExpression orExpression) {
                 // A true branch makes the whole OR true. Building the other branches could
                 // introduce inner joins and exclude rows with a missing association.
-                if (orExpression.expressions.stream().anyMatch(branch ->
-                        branch instanceof AndExpression andExpression && andExpression.expressions.isEmpty())) {
+                if (isAlwaysTrue(orExpression)) {
                     predicates.add(cb.conjunction());
                     continue;
                 }
@@ -269,6 +268,15 @@ class ExpressionsPredicateBuilder {
         }
 
         return predicates;
+    }
+
+    private static boolean isAlwaysTrue(Expression expression) {
+        // An empty AND matches every row, while an empty OR matches none.
+        if (expression instanceof AndExpression andExpression) {
+            return andExpression.expressions.stream().allMatch(ExpressionsPredicateBuilder::isAlwaysTrue);
+        }
+        return expression instanceof OrExpression orExpression &&
+                orExpression.expressions.stream().anyMatch(ExpressionsPredicateBuilder::isAlwaysTrue);
     }
 
     private static Attribute<?, ?> getAttribute(ManagedType<?> type, String field) {

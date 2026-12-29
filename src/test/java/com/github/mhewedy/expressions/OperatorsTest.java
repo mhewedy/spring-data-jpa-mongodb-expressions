@@ -131,6 +131,9 @@ class OperatorsTest {
             {'firstName': 'Sara', '$or': [{}, {'firstName': 'Ali'}]}                               | Sara
             {'$or': [{}, {'department.name': 'Sales'}]}                                            | Ali,Noha,Omar,Sara
             {'firstName': 'Noha', '$or': [{'department.name': 'Sales'}, {}]}                       | Noha
+            {'$or': [{'$or': [{}]}, {'department.name': 'Sales'}]}                                 | Ali,Noha,Omar,Sara
+            {'$or': [{'department.name': 'Sales'}, {'$and': [{'$or': [{}, {'age': 0}]}]}]}         | Ali,Noha,Omar,Sara
+            {'$or': [{'$and': [{}, {'firstName': 'Noha'}]}, {'$or': []}]}                          | Noha
             {'$or': [{'firstName': 'Ali', 'age': 99}, {'firstName': 'Sara', 'age': 30}]}           | Sara
             {'$or': [{'$and': [{'age': {'$gt': 25}}, {'age': {'$lt': 35}}]}, {'firstName': 'Ali'}]} | Ali,Sara
             {'$and': [{'$or': [{'age': 20}, {'age': 30}]}, {'firstName': {'$ne': 'Ali'}}]}         | Sara
