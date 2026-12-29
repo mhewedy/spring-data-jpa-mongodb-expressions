@@ -1753,6 +1753,11 @@ List&lt;Employee&gt; findAll(Expressions expressions);</code></pre>
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p><code>$in</code> and <code>$nin</code> follow SQL null semantics. For example, <code>{"status":{"$in":[null,"ACTIVE"]}}</code>
+matches active rows. The same list with <code>$nin</code> matches no rows because the comparison
+with <code>null</code> is unknown for every other status. Use <code>$eq</code> with <code>null</code> to match null values.</p>
+</div>
 </div>
 </div>
 </div>
@@ -1837,7 +1842,7 @@ console.log(JSON.stringify(q, null, 4));</code></pre>
 <div id="footer">
 <div id="footer-text">
 Version 0.1.12<br>
-Last updated 2026-12-29 13:59:01 UTC
+Last updated 2026-12-29 16:40:01 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
