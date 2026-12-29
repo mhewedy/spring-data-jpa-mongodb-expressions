@@ -247,10 +247,17 @@ class ExpressionsPredicateBuilder {
                 }
                 predicates.add(predicate);
 
-            } else if (expression instanceof OrExpression) {
+            } else if (expression instanceof OrExpression orExpression) {
+                // A true branch makes the whole OR true. Building the other branches could
+                // introduce inner joins and exclude rows with a missing association.
+                if (orExpression.expressions.stream().anyMatch(branch ->
+                        branch instanceof AndExpression andExpression && andExpression.expressions.isEmpty())) {
+                    predicates.add(cb.conjunction());
+                    continue;
+                }
                 predicates.add(cb.or(
                         getPredicates(query, cb, from, type,
-                                ((OrExpression) expression).expressions).toArray(new Predicate[0])
+                                orExpression.expressions).toArray(new Predicate[0])
                 ));
 
             } else if (expression instanceof AndExpression) {
