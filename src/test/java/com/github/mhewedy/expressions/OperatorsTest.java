@@ -294,7 +294,6 @@ class OperatorsTest {
         assertThat(search(json("{'firstName': {'$start': '_li'}}"))).isEmpty();
     }
 
-    @Disabled("#38: $in list starting with null throws NullPointerException")
     @Test
     void inListMayContainNull() throws Exception {
         assertThat(search(json("{'firstName': {'$in': [null, 'Ali']}}"))).containsExactly("Ali");

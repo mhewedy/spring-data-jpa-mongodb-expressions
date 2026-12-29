@@ -459,3 +459,7 @@ The following is the list of supported operators:
 |`$and`     |  expr1 and expr2
 |===
 
+`$in` and `$nin` follow SQL null semantics. For example, `{"status":{"$in":[null,"ACTIVE"]}}`
+matches active rows. The same list with `$nin` matches no rows because the comparison
+with `null` is unknown for every other status. Use `$eq` with `null` to match null values.
+
