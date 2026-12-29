@@ -24,6 +24,7 @@ import java.time.chrono.HijrahDate;
 import java.util.List;
 import java.util.UUID;
 
+import static com.github.mhewedy.expressions.ExpressionsRepositoryImplTest.loadResourceJsonFile;
 import static com.github.mhewedy.expressions.Operator.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -118,7 +119,6 @@ class ValueTypesTest {
         assertThat(search(json.replace('\'', '"'))).hasSize(1);
     }
 
-    @Disabled("#41: $in on Float/Double fields casts every value to Integer (ClassCastException)")
     @ParameterizedTest
     @ValueSource(strings = {
             "{'floatValue': {'$in': [2.5]}}",
@@ -133,7 +133,6 @@ class ValueTypesTest {
         assertThat(search("{\"doubleValue\": {\"$in\": [2.5]}}")).containsExactly("big");
     }
 
-    @Disabled("#42: a list mixing small and large numbers for a Long field fails (Jackson gives Integer and Long)")
     @Test
     void searchesLongUsingSmallAndLargeValues() throws Exception {
         assertThat(search("{\"longValue\": {\"$in\": [2, 5000000000]}}")).containsExactly("big");
@@ -206,6 +205,29 @@ class ValueTypesTest {
     })
     void rejectsUnreadableValues(String json) {
         assertThatThrownBy(() -> search(json.replace('\'', '"'))).isInstanceOf(RuntimeException.class);
+    }
+
+    @Test
+    void searchesEnumUsingInWithNull() throws Exception {
+        assertThat(search(loadResourceJsonFile("searchesEnumUsingInWithNull"))).containsExactly("small");
+    }
+
+    @Test
+    void searchesEnumUsingNotInWithNull() throws Exception {
+        // SQL NOT IN with a NULL element is false for a match and unknown for every other row.
+        assertThat(search(loadResourceJsonFile("searchesEnumUsingNotInWithNull"))).isEmpty();
+    }
+
+    @Test
+    void excludesMixedNumbersUsingNotIn() {
+        List<Expression> conditions = List.of(
+                Expression.of("longValue", $nin, List.of(2, 5_000_000_000L)),
+                Expression.of("floatValue", $nin, List.of(99, 2.5)),
+                Expression.of("doubleValue", $nin, List.of(99, 2.5)));
+
+        conditions.forEach(condition -> assertThat(sampleRepository.findAll(condition.build()))
+                .as(condition.toString())
+                .extracting(it -> it.label).containsExactly("small"));
     }
 
     @Test

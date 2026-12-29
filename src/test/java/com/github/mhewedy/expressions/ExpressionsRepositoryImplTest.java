@@ -954,7 +954,7 @@ public class ExpressionsRepositoryImplTest {
     }
 
     @SneakyThrows
-    private String loadResourceJsonFile(String name) {
+    static String loadResourceJsonFile(String name) {
         File file = ResourceUtils.getFile("classpath:" + name + ".json");
         return new String(Files.readAllBytes(file.toPath()));
     }

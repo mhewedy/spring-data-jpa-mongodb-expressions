@@ -18,7 +18,6 @@ import java.util.stream.Collectors;
 import static com.github.mhewedy.expressions.Expression.*;
 import static jakarta.persistence.metamodel.Attribute.PersistentAttributeType;
 import static java.util.Collections.singletonList;
-import static java.util.stream.Collectors.toList;
 
 class ExpressionsPredicateBuilder {
 
@@ -223,20 +222,24 @@ class ExpressionsPredicateBuilder {
                     }
                 }
 
-                List<Object> attributeValues = convertValueToAttributeType(listExpression.values, attribute.getJavaType());
+                Class<?> javaType = attribute.getJavaType();
+                CriteriaBuilder.In<Object> in = cb.in(exprPath);
+                for (Object value : listExpression.values) {
+                    if (value == null) {
+                        // Let the IN expression supply the type. Hibernate treats enum classes as managed types here.
+                        in.value(cb.nullLiteral(Object.class));
+                    } else {
+                        in.value(convertListElementToAttributeType(value, javaType));
+                    }
+                }
 
                 Predicate predicate;
                 switch (listExpression.operator) {
-                    // in
                     case $in:
-                        CriteriaBuilder.In in = cb.in(exprPath);
-                        attributeValues.forEach(in::value);
                         predicate = in;
                         break;
                     case $nin:
-                        CriteriaBuilder.In inx = cb.in(exprPath);
-                        attributeValues.forEach(inx::value);
-                        predicate = cb.not(inx);
+                        predicate = cb.not(in);
                         break;
                     default:
                         throw new IllegalStateException("Unexpected value: " + listExpression);
@@ -349,28 +352,29 @@ class ExpressionsPredicateBuilder {
         return value;
     }
 
-    @SuppressWarnings({"rawtypes"})
-    private static List<Object> convertValueToAttributeType(List<Object> values, Class javaType) {
-        if (values == null || values.isEmpty() || values.get(0).getClass().equals(javaType)) {
-            return values;
+    private static Object convertListElementToAttributeType(Object value, Class<?> javaType) {
+        if (javaType.isInstance(value)) {
+            return value;
         }
-
-        if (javaType.equals(Short.class)) {
-            return values.stream().map(it -> ((Integer) it).shortValue()).collect(toList());
+        if (value instanceof Integer integer) {
+            if (javaType.equals(Short.class)) {
+                return integer.shortValue();
+            }
+            if (javaType.equals(Long.class)) {
+                return integer.longValue();
+            }
+            if (javaType.equals(Byte.class)) {
+                return integer.byteValue();
+            }
         }
-        if (javaType.equals(Long.class)) {
-            return values.stream().map(it -> ((Integer) it).longValue()).collect(toList());
+        if (value instanceof Number number) {
+            if (javaType.equals(Double.class)) {
+                return number.doubleValue();
+            }
+            if (javaType.equals(Float.class)) {
+                return number.floatValue();
+            }
         }
-        if (javaType.equals(Byte.class)) {
-            return values.stream().map(it -> ((Integer) it).byteValue()).collect(toList());
-        }
-        if (javaType.equals(Double.class)) {
-            return values.stream().map(it -> ((Integer) it).doubleValue()).collect(toList());
-        }
-        if (javaType.equals(Float.class)) {
-            return values.stream().map(it -> ((Integer) it).floatValue()).collect(toList());
-        }
-
-        return values.stream().map(it -> convertValueToAttributeType(it, javaType)).collect(toList());
+        return convertValueToAttributeType(value, javaType);
     }
 }
