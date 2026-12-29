@@ -127,6 +127,13 @@ class OperatorsTest {
             {'$and': [{}]}                                                                         | Ali,Noha,Omar,Sara
             {'age': {'$gte': 20, '$lt': 40}}                                                       | Ali,Sara
             {'$or': [{'firstName': 'Ali'}, {'firstName': 'Sara'}]}                                 | Ali,Sara
+            {'$or': [{'firstName': 'Ali'}, {}]}                                                    | Ali,Noha,Omar,Sara
+            {'firstName': 'Sara', '$or': [{}, {'firstName': 'Ali'}]}                               | Sara
+            {'$or': [{}, {'department.name': 'Sales'}]}                                            | Ali,Noha,Omar,Sara
+            {'firstName': 'Noha', '$or': [{'department.name': 'Sales'}, {}]}                       | Noha
+            {'$or': [{'$or': [{}]}, {'department.name': 'Sales'}]}                                 | Ali,Noha,Omar,Sara
+            {'$or': [{'department.name': 'Sales'}, {'$and': [{'$or': [{}, {'age': 0}]}]}]}         | Ali,Noha,Omar,Sara
+            {'$or': [{'$and': [{}, {'firstName': 'Noha'}]}, {'$or': []}]}                          | Noha
             {'$or': [{'firstName': 'Ali', 'age': 99}, {'firstName': 'Sara', 'age': 30}]}           | Sara
             {'$or': [{'$and': [{'age': {'$gt': 25}}, {'age': {'$lt': 35}}]}, {'firstName': 'Ali'}]} | Ali,Sara
             {'$and': [{'$or': [{'age': 20}, {'age': 30}]}, {'firstName': {'$ne': 'Ali'}}]}         | Sara
@@ -282,7 +289,6 @@ class OperatorsTest {
         assertThatThrownBy(() -> search(json(json))).isInstanceOf(RuntimeException.class);
     }
 
-    @Disabled("#37: an empty object inside $or throws IndexOutOfBoundsException")
     @Test
     void emptyConditionInsideOrMatchesEverything() throws Exception {
         assertThat(search(json("{'$or': [{}]}"))).containsExactly("Ali", "Noha", "Omar", "Sara");
