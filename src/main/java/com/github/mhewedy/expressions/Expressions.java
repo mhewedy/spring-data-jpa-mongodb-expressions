@@ -201,7 +201,8 @@ public class Expressions extends HashMap<String, Object> {
                     List<Expression> fields = getExpressions(valueMap);
                     AndExpression group = new AndExpression();
                     group.expressions.addAll(fields);
-                    orExpression.expressions.add(fields.size() > 1 ? group : fields.get(0));
+                    // An empty object is an empty conjunction, which matches every row.
+                    orExpression.expressions.add(fields.size() == 1 ? fields.get(0) : group);
                 }
             } else if ($and.name().equalsIgnoreCase(key)) {
                 List<Map<String, Object>> valueList = (List<Map<String, Object>>) value;
