@@ -920,6 +920,39 @@ public class ExpressionsRepositoryImplTest {
         // Expected SQL: select * from employee e where e.city in (?, ?)
     }
 
+    @Test
+    public void testAllFieldsOfAnObjectInsideAndAreApplied() throws Exception {
+        Expressions expressions = new ObjectMapper().readValue("""
+                {"$and": [{"lastName": "ibrahim", "firstName": "wael", "age": 40}]}
+                """, Expressions.class);
+
+        List<Employee> employeeList = employeeRepository.findAll(expressions);
+
+        assertThat(employeeList).extracting(it -> it.firstName).containsExactly("wael");
+    }
+
+    @Test
+    public void testFieldsOfAnObjectInsideOrAreAndedTogether() throws Exception {
+        Expressions expressions = new ObjectMapper().readValue("""
+                {"$or": [{"lastName": "ibrahim", "age": 40}, {"firstName": "farida", "age": 50}]}
+                """, Expressions.class);
+
+        List<Employee> employeeList = employeeRepository.findAll(expressions);
+
+        assertThat(employeeList).extracting(it -> it.firstName).containsExactlyInAnyOrder("wael", "farida");
+    }
+
+    @Test
+    public void testAllOperatorsOfAFieldAreApplied() throws Exception {
+        Expressions expressions = new ObjectMapper().readValue("""
+                {"age": {"$gt": 10, "$lt": 40}}
+                """, Expressions.class);
+
+        List<Employee> employeeList = employeeRepository.findAll(expressions);
+
+        assertThat(employeeList).extracting(it -> it.firstName).containsExactlyInAnyOrder("mohammad", "mostafa");
+    }
+
     @SneakyThrows
     private String loadResourceJsonFile(String name) {
         File file = ResourceUtils.getFile("classpath:" + name + ".json");

@@ -198,7 +198,10 @@ public class Expressions extends HashMap<String, Object> {
                 expressions.add(orExpression);
 
                 for (Map<String, Object> valueMap : valueList) {
-                    orExpression.expressions.add(getExpressions(valueMap).get(0));
+                    List<Expression> fields = getExpressions(valueMap);
+                    AndExpression group = new AndExpression();
+                    group.expressions.addAll(fields);
+                    orExpression.expressions.add(fields.size() > 1 ? group : fields.get(0));
                 }
             } else if ($and.name().equalsIgnoreCase(key)) {
                 List<Map<String, Object>> valueList = (List<Map<String, Object>>) value;
@@ -207,20 +210,22 @@ public class Expressions extends HashMap<String, Object> {
                 expressions.add(andExpression);
 
                 for (Map<String, Object> valueMap : valueList) {
-                    andExpression.expressions.add(getExpressions(valueMap).get(0));
+                    andExpression.expressions.addAll(getExpressions(valueMap));
                 }
             } else {
                 if (value instanceof Map) { // value in the form of {"$operator": "value"}
                     Map<String, Object> valueMap = ((Map<String, Object>) value);
-                    Entry<String, Object> first = valueMap.entrySet().iterator().next();
+                    var iterator = valueMap.entrySet().iterator();
+                    do {
+                        Entry<String, Object> next = iterator.next();
+                        Operator operator = Operator.valueOf(next.getKey());
 
-                    Operator operator = Operator.valueOf(first.getKey());
-
-                    if (operator.isList) {
-                        expressions.add(new ListExpression(key, operator, first.getValue()));
-                    } else {
-                        expressions.add(new SingularExpression(key, operator, first.getValue()));
-                    }
+                        if (operator.isList) {
+                            expressions.add(new ListExpression(key, operator, next.getValue()));
+                        } else {
+                            expressions.add(new SingularExpression(key, operator, next.getValue()));
+                        }
+                    } while (iterator.hasNext());
                 } else { // operator is "$eq"
                     expressions.add(new SingularExpression(key, Operator.$eq, value));
                 }
