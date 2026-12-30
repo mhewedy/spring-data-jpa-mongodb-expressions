@@ -198,10 +198,26 @@ class OperatorsTest {
         assertThat(search(json("{'lastName': {'$contains': '50%'}}"))).containsExactly("Omar");
     }
 
-    @Disabled("#36: $ieq with null throws NullPointerException")
     @Test
     void ignoreCaseEqualsNullMatchesNull() throws Exception {
         assertThat(search(json("{'department?.name': {'$ieq': null}}"))).containsExactly("Noha", "Omar");
+    }
+
+    @Test
+    void ignoreCaseEqualsNullOnDirectStringField() throws Exception {
+        employeeRepository.save(employee("Huda", null, 50, null, null));
+
+        assertThat(search(json("{'lastName': {'$ieq': null}}"))).containsExactly("Huda");
+        assertThat(search(json("{'lastName': {'$ieq': 'hASSAN'}}"))).containsExactly("Ali");
+    }
+
+    @Test
+    void ignoreCaseEqualsNullOnExistingJoinedRecord() throws Exception {
+        employeeRepository.save(employee("Huda", "Nabil", 50,
+                new Department(null, null, null), null));
+
+        assertThat(search(json("{'department.name': {'$ieq': null}}"))).containsExactly("Huda");
+        assertThat(search(json("{'department?.name': {'$ieq': null}}"))).containsExactly("Huda", "Noha", "Omar");
     }
 
     @ParameterizedTest
