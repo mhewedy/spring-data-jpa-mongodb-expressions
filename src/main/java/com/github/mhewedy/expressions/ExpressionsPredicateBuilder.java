@@ -108,7 +108,11 @@ class ExpressionsPredicateBuilder {
                         }
                         break;
                     case $ieq:
-                        predicate = cb.equal(cb.lower(exprPath), ((String) attributeValue).toLowerCase());
+                        if (attributeValue == null) {
+                            predicate = cb.isNull(exprPath);
+                        } else {
+                            predicate = cb.equal(cb.lower(exprPath), ((String) attributeValue).toLowerCase());
+                        }
                         break;
                     case $ne:
                         if (attributeValue == null) {
