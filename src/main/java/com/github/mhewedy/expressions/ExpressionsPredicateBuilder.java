@@ -346,7 +346,7 @@ class ExpressionsPredicateBuilder {
             }
         }
         if (javaType.equals(UUID.class)) {
-            return UUID.fromString((String) value);
+            return value instanceof UUID ? value : UUID.fromString((String) value);
         }
 
         // strings and numeric types don't need  conversion
