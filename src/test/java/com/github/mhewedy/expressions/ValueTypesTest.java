@@ -257,7 +257,6 @@ class ValueTypesTest {
         assertThat(sampleRepository.findAll(expressions)).extracting(it -> it.label).containsExactly("big");
     }
 
-    @Disabled("#45: a UUID passed as a single value from Java is cast to String (ClassCastException)")
     @Test
     void searchesByUuidObjectFromJava() {
         var expressions = Expression.of("uuid", $eq, BIG_UUID).build();
