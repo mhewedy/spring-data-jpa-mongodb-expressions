@@ -299,13 +299,15 @@ class OperatorsTest {
         assertThat(search(json("{'firstName': {'$in': [null, 'Ali']}}"))).containsExactly("Ali");
     }
 
-    @Disabled("#39: case-insensitive operators lower-case the value with the default locale")
     @Test
     void ignoreCaseDoesNotDependOnDefaultLocale() throws Exception {
         Locale original = Locale.getDefault();
         try {
             Locale.setDefault(Locale.forLanguageTag("tr-TR"));
             assertThat(search(json("{'firstName': {'$ieq': 'ALI'}}"))).containsExactly("Ali");
+            assertThat(search(json("{'address.contactInfo.email': {'$istart': 'ALI@'}}"))).containsExactly("Ali");
+            assertThat(search(json("{'firstName': {'$iend': 'LI'}}"))).containsExactly("Ali");
+            assertThat(search(json("{'address.contactInfo.email': {'$icontains': 'LI@'}}"))).containsExactly("Ali");
         } finally {
             Locale.setDefault(original);
         }

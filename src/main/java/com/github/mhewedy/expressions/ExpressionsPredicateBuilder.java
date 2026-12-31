@@ -13,6 +13,7 @@ import java.time.chrono.HijrahDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -108,7 +109,7 @@ class ExpressionsPredicateBuilder {
                         }
                         break;
                     case $ieq:
-                        predicate = cb.equal(cb.lower(exprPath), ((String) attributeValue).toLowerCase());
+                        predicate = cb.equal(cb.lower(exprPath), ((String) attributeValue).toLowerCase(Locale.ROOT));
                         break;
                     case $ne:
                         if (attributeValue == null) {
@@ -166,13 +167,13 @@ class ExpressionsPredicateBuilder {
                         predicate = cb.like(exprPath.as(String.class), "%" + attributeValue + "%");
                         break;
                     case $istart:
-                        predicate = cb.like(cb.lower(exprPath.as(String.class)), attributeValue.toString().toLowerCase() + "%");
+                        predicate = cb.like(cb.lower(exprPath.as(String.class)), attributeValue.toString().toLowerCase(Locale.ROOT) + "%");
                         break;
                     case $iend:
-                        predicate = cb.like(cb.lower(exprPath.as(String.class)), "%" + attributeValue.toString().toLowerCase());
+                        predicate = cb.like(cb.lower(exprPath.as(String.class)), "%" + attributeValue.toString().toLowerCase(Locale.ROOT));
                         break;
                     case $icontains:
-                        predicate = cb.like(cb.lower(exprPath.as(String.class)), "%" + attributeValue.toString().toLowerCase() + "%");
+                        predicate = cb.like(cb.lower(exprPath.as(String.class)), "%" + attributeValue.toString().toLowerCase(Locale.ROOT) + "%");
                         break;
                     default:
                         throw new IllegalStateException("Unexpected value: " + singularExpression);
